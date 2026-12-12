@@ -180,7 +180,7 @@ body.theme-clay .kc{background:#f3ede4;border-color:#d9cfc1;color:#3a332c}body.t
 .ztabs button small{font-family:var(--mono);font-size:10.5px;color:#777}
 .ztabs button:hover{background:#2e2e2e;color:var(--ink)}
 .ztabs button.on{background:#4a4a4a;color:#fff}.ztabs button.on small{color:#bbb}
-@media (max-width:700px){.ztabs{top:84px;left:8px;transform:none}.ztabs button{padding:6px 10px;font-size:12.5px}}
+@media (max-width:700px){.ztabs{top:84px;left:8px;transform:none;flex-wrap:wrap;max-width:calc(100% - 16px)}.ztabs button{padding:6px 10px;font-size:12.5px}}
 .view.zall .labels span:not(.on){opacity:0!important}   /* 全部視角：14 件排一排名字會疊在一起，只顯示選取中的 */
 .view[data-cz="0"] .labels span:not([data-z="0"]):not(.on),.view[data-cz="1"] .labels span:not([data-z="1"]):not(.on),.view[data-cz="2"] .labels span:not([data-z="2"]):not(.on){opacity:0!important}   /* 分區視角：只顯示這一區的名字，背景其他區的名字不疊上來 */
 @media(max-width:420px){.ztabs button{padding:6px 7px;font-size:12px;gap:5px}.ztabs button small{font-size:9.5px}}
@@ -212,7 +212,7 @@ body.theme-clay .kc{background:#f3ede4;border-color:#d9cfc1;color:#3a332c}body.t
 .track .line{top:22px}
 .track .head::before{top:2px;font-size:10.5px}
 #gizmo{width:72px;height:72px}
-@media(min-width:701px){.ztabs{left:max(50%,412px)}}   /* 視窗窄時分類標籤往右讓，不壓到左上角的工具列 */
+@media(min-width:701px){.ztabs.wrap{left:8px;top:40px;transform:none;flex-wrap:wrap;max-width:calc(100% - 104px)}.ztabs.wrap button{padding:5px 10px;font-size:12.5px}}   /* 分類標籤的位置由 viewport.js placeTabs() 計算；放不下時移到工具列下方 */
 @media(max-width:900px){
   #app{grid-template-rows:30px 60vh auto auto 34px 22px}
   .tools{top:6px}
@@ -224,3 +224,12 @@ body{font-weight:350}
 .ph,.ztabs button,.tree .coll{letter-spacing:.06em}
 .para{font-weight:300;letter-spacing:.03em}
 .sec h4{letter-spacing:.06em}
+/* 手機版整理：分類標籤緊貼工具列下方、撐滿整列（像分段按鈕），不再浮在畫面中間；
+   觸控裝置不顯示「按鍵顯示」（那是給鍵盤滑鼠用的）；操作提示改成不加底框的一行小字 */
+@media (max-width:700px){
+  .ztabs{top:38px;left:8px;right:8px;max-width:none}
+  .ztabs button{flex:1 1 auto;justify-content:center}
+  .hint{background:none;padding:0;width:calc(100% - 16px);left:8px;transform:none;text-align:left;font-size:10.5px;line-height:1.5;color:#8a8a8a;bottom:10px}
+}
+@media (hover:none){.keys{display:none}}
+.hint span{white-space:nowrap}

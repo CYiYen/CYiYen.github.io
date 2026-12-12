@@ -330,7 +330,9 @@ const pre=new Set();function prefetch(slug){if(pre.has(slug)||!COV[slug])return;
 // ---------------- 工具與輸入
 const brush=$('brush');
 const BASE_HINT=U.hint,SCULPT_HINT=U.hintSculpt,SH=$('shint'),SH_BASE=SH.innerHTML;   // 桌機提示在狀態列（#shint），手機在畫面下方（#hint）
-function showHint(t){$('hint').textContent=t||BASE_HINT;if(t)SH.textContent=t;else SH.innerHTML=SH_BASE}
+function showHint(t){const h=$('hint');h.replaceChildren(...(t||BASE_HINT).split(/\s*·\s*/).flatMap((x,i)=>{const e=document.createElement('span');e.textContent=x;return i?[' · ',e]:[e]}));   // 每段不斷行，只在「·」處換行
+  if(t)SH.textContent=t;else SH.innerHTML=SH_BASE}
+showHint();
 function setTool(t){tool=t;showHint(t==='sculpt'?SCULPT_HINT:null);if(t==='sculpt'&&selected)frameOn(selected,0.7);document.querySelectorAll('#tools button').forEach(x=>x.classList.toggle('on',x.dataset.tool===t));
   canvas.style.cursor=t==='sculpt'?'none':'default';if(t!=='sculpt')brush.style.display='none'}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tool==='frame'){selected?frameOn(selected,1):frameAll();return}setTool(b.dataset.tool)};
@@ -412,7 +414,13 @@ if(Z){gz.style.pointerEvents='auto';gz.classList.add('zg');
   gz.addEventListener('click',e=>{const h=gzHit(e);if(!h)return;const z=h.z===cz?-1:h.z;const b=document.querySelectorAll('.ztabs button')[z+1];b&&b.click()})}
 function stats(){const v=items.reduce((n,it)=>n+it.meshes.reduce((a,m)=>a+m.geometry.attributes.position.count,0),0);$('stat').textContent=U.stats.replace('{n}',W.length).replace('{name}',D.name)}
 function resize(){const r=view.getBoundingClientRect();if(!r.width||!r.height)return;  // 視窗被隱藏時不更新，避免鏡頭比例變成無效值
-  renderer.setSize(r.width,r.height,false);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(r.width,r.height)}camera.aspect=r.width/r.height;camera.updateProjectionMatrix();controls.maxDistance=homePos().distanceTo(homeTarget())*1.6}
+  renderer.setSize(r.width,r.height,false);if(composer){composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(r.width,r.height)}camera.aspect=r.width/r.height;camera.updateProjectionMatrix();controls.maxDistance=homePos().distanceTo(homeTarget())*1.6;placeTabs()}
+// 分類標籤的位置：盡量置中；左邊碰到工具列就往右讓；整排放不下（例如英文版、視窗較窄）就移到工具列下方一行
+function placeTabs(){const zt=view.querySelector('.ztabs'),tl=view.querySelector('.tools');if(!zt||!tl)return;
+  zt.classList.remove('wrap');zt.style.left='';if(innerWidth<=700)return;
+  const vr=view.getBoundingClientRect(),w=zt.offsetWidth,gz=$('gizmo'),lo=tl.getBoundingClientRect().right-vr.left+12,hi=gz?gz.getBoundingClientRect().left-vr.left-8:vr.width-10;   // 右邊不碰座標小球
+  
+  let c=vr.width/2;if(c-w/2<lo)c=lo+w/2;if(c+w/2>hi)zt.classList.add('wrap');else zt.style.left=c+'px'}
 // 三個平面：淡淡的底色、格線、兩條邊上的軸線，及平面名稱與年代（名稱只在「全部」視角顯示）
 const AXT=[];
 if(Z){const tag=(txt,p,g)=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1024;c.height=96;x.font='500 46px "Geist Mono","Noto Sans TC",monospace';x.fillStyle='#9a9a9a';x.textBaseline='middle';x.fillText(txt,6,48);
@@ -430,7 +438,8 @@ if(Z){const pz=W.find(w=>w.slug===pending)||W.find(w=>w.slug===window.PF_BACK); 
   const bar=document.createElement('div');bar.className='ztabs';bar.setAttribute('role','tablist');
   [-1,0,1,2].forEach((n,k)=>{const z=k-1,b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML=z<0?`${U.all}<small>${W.length}</small>`:`${PLANES[z][1]}<small>${ROWN[z]}</small>`;
     b.onclick=()=>{if(selected){outline(selected,false);select(null)}setZone(z,true)};bar.appendChild(b)});view.appendChild(bar)}
-new ResizeObserver(resize).observe(view);resize();camera.position.copy(homePos());controls.target.copy(homeTarget());if(Z)setZone(cz,false);
+new ResizeObserver(resize).observe(view);resize();document.fonts&&document.fonts.ready.then(placeTabs);   // 字體載入後標籤寬度會變，重新排一次
+camera.position.copy(homePos());controls.target.copy(homeTarget());if(Z)setZone(cz,false);
 props();
 const tmp=new THREE.Vector3();let last=performance.now();
 // 防穿模（2026-10-20）：視點不能平移到地板下或作品列之外；鏡頭若進入任何作品（含台座）外框，就沿視線方向推出去
